@@ -1,69 +1,73 @@
-import Image from "next/image";
+import { Wordmark } from "@/components/game/eye";
+import { DealtCards } from "@/components/home/dealt-cards";
+import { Start } from "@/components/home/start";
+
+const STEPS = [
+  {
+    title: "Get a card",
+    body: "Everyone sees the same secret word, except the imposter. They only see that they’re the imposter.",
+  },
+  {
+    title: "Say a word",
+    body: "Take turns giving one related word. Make it close enough to prove you know, but vague enough not to give it away.",
+  },
+  {
+    title: "Point fingers",
+    body: "After a few turns each, talk it over and vote on who’s been bluffing.",
+  },
+  {
+    title: "Keep score",
+    body: "Catch the imposter and everyone else gets a point. If they get away with it, they score instead, and bluffing first is worth double.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+    <>
+      <main className="flex min-h-svh flex-col bg-felt text-white">
+        <header className="mx-auto flex h-18 w-full max-w-6xl items-center justify-between px-6">
+          <Wordmark />
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#how-to-play"
+            className="rounded-md font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-white/60"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
+            How to play
           </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        </header>
+        <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-x-12 gap-y-8 px-6 pb-12 lg:grid-cols-[1.3fr_1fr] lg:pb-20">
+          <div className="lg:order-2">
+            <DealtCards />
+          </div>
+          <div className="flex flex-col items-center gap-8 text-center lg:items-start lg:text-left">
+            <h1 className="font-display text-[clamp(3.25rem,14vw,6.5rem)] lg:text-[clamp(4.75rem,7.4vw,6.75rem)]">
+              Everyone knows <br />
+              the word. <br />
+              Except one.
+            </h1>
+            <p className="max-w-md text-lg text-balance text-white/90">
+              A bluffing game for 3 to 10 friends, around a table or online. No accounts, no ads.
+            </p>
+            <Start />
+          </div>
         </div>
       </main>
-    </div>
+      <section id="how-to-play" className="mx-auto w-full max-w-6xl px-6 py-20 lg:py-28">
+        <h2 className="font-display mb-12 text-5xl lg:text-6xl">How to play</h2>
+        <ol className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map(({ title, body }, i) => (
+            <li key={title} className="flex flex-col gap-3">
+              <span
+                aria-hidden
+                className="font-display grid aspect-5/7 w-12 place-items-center rounded-md bg-paper text-2xl text-felt shadow-card"
+              >
+                {i + 1}
+              </span>
+              <h3 className="font-display mt-2 text-3xl">{title}</h3>
+              <p className="text-pretty text-muted-foreground">{body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
   );
 }

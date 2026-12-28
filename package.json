@@ -3,31 +3,43 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:web": "next dev",
+    "dev:server": "wrangler dev --port 8787",
     "build": "next build",
     "start": "next start",
+    "deploy:server": "wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "next typegen && tsc --noEmit && tsc -p worker/tsconfig.json",
     "lint": "eslint"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "botid": "^1.5.17",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
     "next": "16.5.3",
+    "partysocket": "^1.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shadcn": "^4.24.1",
+    "sonner": "^2.0.8",
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "packageManager": "pnpm@12.31.0"
 }
