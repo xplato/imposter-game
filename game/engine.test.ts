@@ -109,6 +109,21 @@ describe("lobby", () => {
   });
 });
 
+describe("dealing", () => {
+  it("rarely has the imposter go first, and otherwise treats every position the same", () => {
+    const counts = [0, 0, 0, 0];
+    // Every equally likely pair of draws, with the shuffle's three draws held fixed.
+    for (let pick = 0; pick < 4; pick++) {
+      for (let redraw = 0; redraw < 4; redraw++) {
+        const draws = [0, 3, 2, 1, pick, redraw];
+        const { order, imposterId } = deal(lobby(), () => draws.shift()!).round!;
+        counts[order.indexOf(imposterId)]++;
+      }
+    }
+    expect(counts).toEqual([1, 5, 5, 5]);
+  });
+});
+
 describe("secrets", () => {
   it("never tells the imposter the word, or anyone who the imposter is", () => {
     let state = deal(lobby());

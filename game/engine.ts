@@ -296,14 +296,20 @@ function dealRound(
     round: {
       number,
       word,
-      // Drawn separately from the order, so going first says nothing about you.
-      imposterId: order[randomInt(order.length)],
+      imposterId: pickImposter(order, randomInt),
       order,
       clues: [],
       votes: {},
       result: null,
     },
   };
+}
+
+function pickImposter(order: string[], randomInt: RandomInt): string {
+  const pick = order[randomInt(order.length)];
+  // Going first makes the imposter easy to spot, so draw again. It can still happen,
+  // or the first player would always be in the clear.
+  return pick === order[0] ? order[randomInt(order.length)] : pick;
 }
 
 function shuffle<T>(items: readonly T[], randomInt: RandomInt): T[] {
