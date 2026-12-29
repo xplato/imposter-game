@@ -38,6 +38,8 @@ export interface GameState {
   round: Round | null;
   /** Words already seen by this group, including in earlier games. */
   usedWords: string[];
+  /** Missing from games saved before this was tracked. */
+  lastImposterId?: string | null;
   chat: ChatMessage[];
   nextChatId: number;
 }
@@ -61,6 +63,7 @@ export function createGame(code: string): GameState {
     players: [],
     round: null,
     usedWords: [],
+    lastImposterId: null,
     chat: [],
     nextChatId: 1,
   };
@@ -283,20 +286,22 @@ function dealRound(
   const fresh = words.filter((word) => !used.has(word));
   const pool = fresh.length > 0 ? fresh : words;
   const word = pool[randomInt(pool.length)];
-  const order = shuffle(
-    participants.map((player) => player.id),
-    randomInt,
-  );
+  const ids = participants.map((player) => player.id);
+  let order = shuffle(ids, randomInt);
+  const imposterId = pickImposter(order, base.lastImposterId ?? null, randomInt);
+  // Going first makes the imposter easy to spot, so shuffle again if that happens.
+  if (order[0] === imposterId) order = shuffle(ids, randomInt);
 
   return {
     ...base,
     phase: "clues",
+    lastImposterId: imposterId,
     usedWords: fresh.length > 0 ? [...base.usedWords, word] : [word],
     chat: [],
     round: {
       number,
       word,
-      imposterId: pickImposter(order, randomInt),
+      imposterId,
       order,
       clues: [],
       votes: {},
@@ -305,11 +310,10 @@ function dealRound(
   };
 }
 
-function pickImposter(order: string[], randomInt: RandomInt): string {
+function pickImposter(order: string[], lastImposterId: string | null, randomInt: RandomInt): string {
   const pick = order[randomInt(order.length)];
-  // Going first makes the imposter easy to spot, so draw again. It can still happen,
-  // or the first player would always be in the clear.
-  return pick === order[0] ? order[randomInt(order.length)] : pick;
+  // A second draw makes repeats rare. They stay possible, so nobody is ever in the clear.
+  return pick === lastImposterId ? order[randomInt(order.length)] : pick;
 }
 
 function shuffle<T>(items: readonly T[], randomInt: RandomInt): T[] {

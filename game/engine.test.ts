@@ -110,17 +110,42 @@ describe("lobby", () => {
 });
 
 describe("dealing", () => {
+  const drawing = (...draws: number[]) => (max: number) => draws.shift() ?? last(max);
+  // The first draw picks the word, and the rest leave the order as it was.
+  const unshuffled = [0, 3, 2, 1];
+
   it("rarely has the imposter go first, and otherwise treats every position the same", () => {
     const counts = [0, 0, 0, 0];
-    // Every equally likely pair of draws, with the shuffle's three draws held fixed.
     for (let pick = 0; pick < 4; pick++) {
-      for (let redraw = 0; redraw < 4; redraw++) {
-        const draws = [0, 3, 2, 1, pick, redraw];
-        const { order, imposterId } = deal(lobby(), () => draws.shift()!).round!;
-        counts[order.indexOf(imposterId)]++;
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 3; j++) {
+          for (let k = 0; k < 2; k++) {
+            const { order, imposterId } = deal(lobby(), drawing(...unshuffled, pick, i, j, k)).round!;
+            counts[order.indexOf(imposterId)]++;
+          }
+        }
       }
     }
-    expect(counts).toEqual([1, 5, 5, 5]);
+    expect(counts).toEqual([6, 30, 30, 30]);
+  });
+
+  it("rarely picks the same imposter twice in a row, even in a new game", () => {
+    let state = vote(sayEverything(deal(lobby(undefined, { rounds: 1 }))), {
+      a: "d",
+      b: "d",
+      c: "d",
+      d: "d",
+    });
+    state = nextRound(state, "a", { words: WORDS, randomInt: last, presentIds: everyone(state) });
+    state = playAgain(state, "a");
+
+    const counts: Record<string, number> = { a: 0, b: 0, c: 0, d: 0 };
+    for (let pick = 0; pick < 4; pick++) {
+      for (let redraw = 0; redraw < 4; redraw++) {
+        counts[deal(state, drawing(...unshuffled, pick, redraw)).round!.imposterId]++;
+      }
+    }
+    expect(counts).toEqual({ a: 5, b: 5, c: 5, d: 1 });
   });
 });
 
