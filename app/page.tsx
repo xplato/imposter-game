@@ -1,3 +1,4 @@
+import { HeartIcon } from "lucide-react";
 import { Wordmark } from "@/components/game/eye";
 import { DealtCards } from "@/components/home/dealt-cards";
 import { Start } from "@/components/home/start";
@@ -68,6 +69,17 @@ export default function Home() {
           ))}
         </ol>
       </section>
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-6 pb-10">
+        <Wordmark />
+        <a
+          href="https://www.tristan.fyi"
+          className="flex items-center gap-1 rounded-md text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          Made with
+          <HeartIcon role="img" aria-label="love" className="size-4 fill-primary text-primary" />
+          in Salt Lake City
+        </a>
+      </footer>
     </>
   );
 }
